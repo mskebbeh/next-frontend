@@ -27,7 +27,7 @@ export default function robots(): MetadataRoute.Robots {
       ],
     },
     sitemap: [
-      `${websiteUrl}/sitemap.xml`,
+      `${websiteUrl}sitemap.xml`,
     ],
   };
 }

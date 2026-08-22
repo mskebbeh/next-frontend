@@ -137,7 +137,7 @@ export default function AboutClient({
   
   const websiteUrl = useMemo(() => WEBSITE_URL, []);
   const canonicalUrl = useMemo(() => 
-    `${websiteUrl}/${locale}/${siteSlug}/about`,
+    `${websiteUrl}${locale}/${siteSlug}/about`,
     [websiteUrl, locale, siteSlug]
   );
 
@@ -385,7 +385,7 @@ export default function AboutClient({
         "@type": "ListItem",
         "position": 1,
         "name": t('header.home'),
-        "item": `${websiteUrl}/${locale}/${siteSlug}`
+        "item": `${websiteUrl}${locale}/${siteSlug}`
       },
       {
         "@type": "ListItem",

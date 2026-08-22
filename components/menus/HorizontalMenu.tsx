@@ -364,6 +364,24 @@ export default function HorizontalCategoryMenu({
   const isDarkMode = propIsDarkMode ?? appTheme.isDarkMode;
   const siteColorFinal = propSiteColor ?? appTheme.siteColor;
 
+
+    // ✅ Get background color from appTheme (matching header/footer)
+  const menuBgColor = useMemo(() => {
+    if (isDarkMode) {
+      return appTheme.bodyBg || "#1a1a2e";
+    }
+    return "#ffffff";
+  }, [isDarkMode, appTheme]);
+
+  // ✅ Get dropdown background color from appTheme
+  const dropdownBgColor = useMemo(() => {
+    if (isDarkMode) {
+      return appTheme.bodyBg || "#1a1a2e";
+    }
+    return "#ffffff";
+  }, [isDarkMode, appTheme]);
+
+
   const siteSlug = useMemo(() => {
     if (!currentSite) return "default";
     return getSiteSlug(currentSite);
@@ -885,6 +903,8 @@ export default function HorizontalCategoryMenu({
                 padding: "6px 10px",
                 maxHeight: "400px",
                 order: isFlipped ? 2 : 1,
+                background: dropdownBgColor,
+
               }}
             >
               {/* Subcategories */}
@@ -1050,7 +1070,7 @@ export default function HorizontalCategoryMenu({
                 borderBottomLeftRadius: isFlipped ? "12px" : "0px",
                 willChange: "transform, opacity, flex",
                 backfaceVisibility: "hidden",
-                background: isDarkMode ? "#1a1a2e" : "#ffffff",
+                background: dropdownBgColor,
                 order: isFlipped ? 1 : 2,
               }}
               onMouseEnter={() => {

@@ -704,6 +704,15 @@ function HomeContent({
                 showDescription: true,
                 showStats: true,
                 showInterestRate: false,
+                showTitle: true,
+                showCTAs: true,
+                showCategoryFilter: true,
+                showSearchResultsCount: true,
+                showSlideDots: true,
+                showFloatingElements: true,
+                showGradientOverlay: true,
+                showGlassmorphism: true,
+                autoPlay: true,
          }}
         />
         <HomeContentSkeleton columns={getGridColumns()} />
@@ -742,12 +751,21 @@ function HomeContent({
         heroType={heroType}
         config={{
                 showSearchBar: true, 
-                showPopularTags: false,
+                showPopularTags: true,
                 showNavigationArrows: true,
-                showContentOverlay: true,
+                showContentOverlay: false,
                 showDescription: true,
                 showStats: true,
-                showInterestRate: false,
+                showInterestRate: true,
+                showTitle: true,
+                showCTAs: true,
+                showCategoryFilter: true,
+                showSearchResultsCount: true,
+                showSlideDots: true,
+                showFloatingElements: true,
+                showGradientOverlay: true,
+                showGlassmorphism: true,
+                autoPlay: true,
          }}
       />
 

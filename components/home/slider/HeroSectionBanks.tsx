@@ -151,7 +151,7 @@ const FinancialStats = memo(
         transition={{ delay: 0.5 }}
         style={{
           display: "grid",
-          gridTemplateColumns: isMobile ? "1fr 1fr" : "1fr 1fr",
+          gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(2, 1fr)",
           gap: isMobile ? "8px" : "12px",
           padding: isMobile ? "12px" : "16px",
           borderRadius: "16px",
@@ -159,7 +159,7 @@ const FinancialStats = memo(
           border: `1px solid ${hexToRgba(siteColor, 0.06)}`,
           backdropFilter: "blur(10px)",
           width: "100%",
-          maxWidth: isMobile ? "100%" : "320px",
+          maxWidth: isMobile ? "100%" : "100%",
           flexShrink: 0,
         }}
       >
@@ -569,15 +569,15 @@ const ThumbnailNav = memo(
               whileTap={{ scale: 0.95 }}
               style={{
                 flex: "0 0 auto",
-                width: isMobile ? "48px" : "64px",
-                height: isMobile ? "36px" : "48px",
-                borderRadius: "8px",
+                width: isMobile ? "40px" : "48px",
+                height: isMobile ? "30px" : "36px",
+                borderRadius: "6px",
                 overflow: "hidden",
                 position: "relative",
                 cursor: "pointer",
                 border: `2px solid ${isActive ? siteColor : "transparent"}`,
                 boxShadow: isActive
-                  ? `0 0 20px ${hexToRgba(siteColor, 0.15)}`
+                  ? `0 0 16px ${hexToRgba(siteColor, 0.15)}`
                   : "none",
                 transition: "all 0.3s ease",
                 transform: isActive ? "scale(1.04)" : "scale(1)",
@@ -604,10 +604,10 @@ const ThumbnailNav = memo(
                   bottom: 0,
                   left: 0,
                   right: 0,
-                  padding: "2px 6px",
+                  padding: "2px 4px",
                   background:
                     "linear-gradient(to top, rgba(0,0,0,0.7), transparent)",
-                  fontSize: isMobile ? "0.35rem" : "0.45rem",
+                  fontSize: isMobile ? "0.3rem" : "0.4rem",
                   fontWeight: "600",
                   color: "rgba(255,255,255,0.4)",
                   letterSpacing: "0.5px",
@@ -747,19 +747,13 @@ const GalleryCard = memo(
     showInterestRate: boolean;
     showAccountTypes: boolean;
   }) => {
-    const accountTypes = slide.accountTypes || [
-      "Savings",
-      "Checking",
-      "Business",
-    ];
-
     return (
       <motion.div
         initial={false}
         animate={{
           scale: isActive ? 1 : 0.95,
           opacity: isActive ? 1 : 0.4,
-          y: isActive ? 0 : 12,
+          y: isActive ? 0 : 8,
           zIndex: isActive ? 10 : 1,
         }}
         transition={{
@@ -771,22 +765,24 @@ const GalleryCard = memo(
         }}
         whileHover={{
           scale: isActive ? 1.02 : 1,
-          y: isActive ? -4 : 0,
+          y: isActive ? -3 : 0,
           transition: { duration: 0.2 },
         }}
         onClick={() => onExplore(slide)}
         style={{
           position: "relative",
-          borderRadius: "16px",
+          borderRadius: "12px",
           overflow: "hidden",
           cursor: isActive ? "pointer" : "pointer",
           background: "rgba(255,255,255,0.02)",
           border: `1px solid ${isActive ? hexToRgba(siteColor, 0.25) : "rgba(255,255,255,0.04)"}`,
           boxShadow: isActive
-            ? `0 24px 64px ${hexToRgba(siteColor, 0.12)}, 0 0 0 1px ${hexToRgba(siteColor, 0.06)}`
-            : "0 4px 20px rgba(0,0,0,0.15)",
+            ? `0 16px 48px ${hexToRgba(siteColor, 0.12)}, 0 0 0 1px ${hexToRgba(siteColor, 0.06)}`
+            : "0 4px 16px rgba(0,0,0,0.15)",
           transition: "all 0.3s ease",
-          aspectRatio: isMobile ? "4/3" : "4/3",
+          aspectRatio: isMobile ? "4/3" : "12/8",
+          maxHeight: isMobile ? "180px" : "275px",
+          minHeight: isMobile ? "120px" : "140px",
         }}
       >
         {/* Card Image */}
@@ -815,7 +811,7 @@ const GalleryCard = memo(
             bottom: 0,
             left: 0,
             right: 0,
-            height: isActive ? "80%" : "70%",
+            height: isActive ? "75%" : "60%",
             background: `linear-gradient(to top, 
             ${hexToRgba("#0a0a14", 0.95)} 0%, 
             ${hexToRgba("#0a0a14", 0.5)} 40%, 
@@ -825,19 +821,19 @@ const GalleryCard = memo(
           }}
         />
 
-        {/* Card Badge */}
+        {/* Card Badge - Category */}
         {showCardBadges && slide.category_name && (
           <div
             style={{
               position: "absolute",
-              top: "14px",
-              left: "14px",
+              top: "10px",
+              left: "10px",
               zIndex: 2,
-              padding: "4px 14px",
+              padding: "2px 10px",
               borderRadius: "100px",
               background: hexToRgba(siteColor, 0.2),
               border: `1px solid ${hexToRgba(siteColor, 0.08)}`,
-              fontSize: "0.5rem",
+              fontSize: "0.45rem",
               fontWeight: "600",
               color: siteColor,
               letterSpacing: "0.5px",
@@ -850,28 +846,6 @@ const GalleryCard = memo(
           </div>
         )}
 
-        {/* Interest Rate Badge */}
-        {showInterestRate && slide.rate && isActive && (
-          <div
-            style={{
-              position: "absolute",
-              top: "14px",
-              right: "14px",
-              zIndex: 2,
-              padding: "4px 14px",
-              borderRadius: "100px",
-              background: hexToRgba(siteColor, 0.15),
-              border: `1px solid ${hexToRgba(siteColor, 0.06)}`,
-              fontSize: "0.6rem",
-              fontWeight: "700",
-              color: siteColor,
-              boxShadow: "0 2px 12px rgba(0,0,0,0.1)",
-            }}
-          >
-            {slide.rate}% APY
-          </div>
-        )}
-
         {/* Card Content */}
         <div
           style={{
@@ -879,7 +853,7 @@ const GalleryCard = memo(
             bottom: 0,
             left: 0,
             right: 0,
-            padding: isMobile ? "16px" : "20px",
+            padding: isMobile ? "10px" : "12px",
             zIndex: 2,
           }}
         >
@@ -887,18 +861,18 @@ const GalleryCard = memo(
             animate={{
               fontSize: isActive
                 ? isMobile
-                  ? "1.1rem"
-                  : "1.25rem"
-                : isMobile
                   ? "0.9rem"
-                  : "1rem",
+                  : "1rem"
+                : isMobile
+                  ? "0.75rem"
+                  : "0.85rem",
               opacity: isActive ? 1 : 0.5,
             }}
             transition={{ duration: 0.3 }}
             style={{
               fontWeight: "700",
-              margin: "0 0 4px 0",
-              lineHeight: "1.3",
+              margin: "0 0 2px 0",
+              lineHeight: "1.2",
               color: "#ffffff",
               letterSpacing: "-0.01em",
               textShadow: "0 2px 20px rgba(0,0,0,0.3)",
@@ -909,56 +883,24 @@ const GalleryCard = memo(
 
           <motion.p
             animate={{
-              opacity: isActive ? 0.6 : 0,
+              opacity: isActive ? 0.5 : 0,
               height: isActive ? "auto" : "0",
-              marginBottom: isActive ? "10px" : "0",
+              marginBottom: isActive ? "6px" : "0",
             }}
             transition={{ duration: 0.3 }}
             style={{
-              fontSize: isMobile ? "0.65rem" : "0.75rem",
-              color: "rgba(255,255,255,0.6)",
-              lineHeight: "1.4",
+              fontSize: isMobile ? "0.5rem" : "0.6rem",
+              color: "rgba(255,255,255,0.5)",
+              lineHeight: "1.3",
               overflow: "hidden",
-              maxHeight: isActive ? "36px" : "0",
+              maxHeight: isActive ? "24px" : "0",
               textShadow: "0 1px 10px rgba(0,0,0,0.2)",
             }}
           >
             {slide.description || ""}
           </motion.p>
 
-          {/* Account Types - Enhanced visibility */}
-          {showAccountTypes && isActive && (
-            <motion.div
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: "4px",
-                marginBottom: "10px",
-              }}
-            >
-              {accountTypes.slice(0, 3).map((type: string, i: number) => (
-                <span
-                  key={i}
-                  style={{
-                    padding: "3px 12px",
-                    borderRadius: "100px",
-                    background: "rgba(255,255,255,0.06)",
-                    border: "1px solid rgba(255,255,255,0.04)",
-                    fontSize: isMobile ? "0.5rem" : "0.6rem",
-                    color: "rgba(255,255,255,0.5)",
-                    fontWeight: "400",
-                  }}
-                >
-                  {type}
-                </span>
-              ))}
-            </motion.div>
-          )}
-
-          {/* Explore Button - Enhanced */}
+          {/* Learn More Button - Site Color Based */}
           {isActive && (
             <motion.button
               initial={{ opacity: 0, x: -10 }}
@@ -974,24 +916,25 @@ const GalleryCard = memo(
                 onExplore(slide);
               }}
               style={{
-                padding: "6px 20px",
-                borderRadius: "8px",
+                padding: "4px 14px",
+                borderRadius: "6px",
                 border: "none",
+                background: `linear-gradient(135deg, ${siteColor}, ${darkenColor(siteColor, 20)})`,
                 color: "#ffffff",
-                fontSize: "0.7rem",
+                fontSize: "0.6rem",
                 fontWeight: "600",
                 cursor: "pointer",
                 boxShadow: `0 4px 16px ${hexToRgba(siteColor, 0.2)}`,
                 transition: "all 0.3s ease",
                 display: "inline-flex",
                 alignItems: "center",
-                gap: "6px",
+                gap: "4px",
               }}
             >
               Learn More
               <svg
-                width="12"
-                height="12"
+                width="10"
+                height="10"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -1009,14 +952,14 @@ const GalleryCard = memo(
         <div
           style={{
             position: "absolute",
-            bottom: "14px",
-            right: "14px",
+            bottom: "10px",
+            right: "10px",
             zIndex: 2,
-            fontSize: "0.45rem",
+            fontSize: "0.35rem",
             fontWeight: "600",
             color: isActive
-              ? "rgba(255,255,255,0.1)"
-              : "rgba(255,255,255,0.03)",
+              ? "rgba(255,255,255,0.08)"
+              : "rgba(255,255,255,0.02)",
             letterSpacing: "0.5px",
           }}
         >
@@ -1032,10 +975,10 @@ const GalleryCard = memo(
               bottom: 0,
               left: "15%",
               width: "70%",
-              height: "3px",
+              height: "2px",
               background: `linear-gradient(90deg, transparent, ${siteColor}, transparent)`,
               borderRadius: "2px",
-              boxShadow: `0 0 30px ${hexToRgba(siteColor, 0.2)}`,
+              boxShadow: `0 0 24px ${hexToRgba(siteColor, 0.2)}`,
             }}
           />
         )}
@@ -1068,7 +1011,7 @@ const CompactSearch = memo(
 
     const categoryOptions = useMemo(() => {
       const options: { value: string; label: string }[] = [
-        { value: "All", label: "All Services" },
+        { value: "All", label: "All" },
       ];
       categories.forEach((cat: CategoryGroup) => {
         if (cat.category) {
@@ -1094,8 +1037,8 @@ const CompactSearch = memo(
             display: "flex",
             flexDirection: isMobile ? "column" : "row",
             gap: isMobile ? "8px" : "4px",
-            padding: isMobile ? "12px 16px" : "10px 16px",
-            borderRadius: "12px",
+            padding: isMobile ? "10px 14px" : "8px 14px",
+            borderRadius: "10px",
             background: isFocused
               ? "rgba(255,255,255,0.06)"
               : "rgba(255,255,255,0.03)",
@@ -1105,13 +1048,14 @@ const CompactSearch = memo(
               ? `0 0 0 4px ${hexToRgba(siteColor, 0.08)}, 0 8px 32px rgba(0,0,0,0.2)`
               : "0 4px 16px rgba(0,0,0,0.1)",
             transition: "all 0.3s ease",
+            minHeight: isMobile ? "auto" : "44px",
           }}
         >
           <div
             style={{
               display: "flex",
               alignItems: "center",
-              gap: "10px",
+              gap: "8px",
               flex: "1",
               minWidth: "0",
             }}
@@ -1125,8 +1069,8 @@ const CompactSearch = memo(
               }}
             >
               <svg
-                width="18"
-                height="18"
+                width="16"
+                height="16"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -1155,13 +1099,14 @@ const CompactSearch = memo(
                 flex: "1",
                 border: "none",
                 outline: "none",
-                fontSize: isMobile ? "0.95rem" : "1rem",
+                fontSize: isMobile ? "0.85rem" : "0.9rem",
                 background: "transparent",
-                padding: "8px 0",
+                padding: "6px 0",
                 color: "#ffffff",
                 fontWeight: "400",
                 minWidth: "0",
                 fontFamily: "inherit",
+                height: isMobile ? "auto" : "28px",
               }}
             />
 
@@ -1178,11 +1123,11 @@ const CompactSearch = memo(
                     border: "none",
                     color: "rgba(255,255,255,0.4)",
                     cursor: "pointer",
-                    padding: "5px",
+                    padding: "4px",
                     borderRadius: "50%",
                     flexShrink: 0,
-                    width: "28px",
-                    height: "28px",
+                    width: "24px",
+                    height: "24px",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -1190,8 +1135,8 @@ const CompactSearch = memo(
                   }}
                 >
                   <svg
-                    width="12"
-                    height="12"
+                    width="10"
+                    height="10"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -1219,7 +1164,7 @@ const CompactSearch = memo(
           <div
             style={{
               position: "relative",
-              width: isMobile ? "100%" : "120px",
+              width: isMobile ? "100%" : "110px",
               flexShrink: 0,
             }}
           >
@@ -1227,8 +1172,8 @@ const CompactSearch = memo(
               value={searchCategory}
               onChange={(e) => setSearchCategory(e.target.value)}
               style={{
-                padding: "6px 36px 6px 14px",
-                fontSize: isMobile ? "0.8rem" : "0.75rem",
+                padding: "4px 32px 4px 12px",
+                fontSize: isMobile ? "0.7rem" : "0.7rem",
                 cursor: "pointer",
                 appearance: "none",
                 background: "rgba(255,255,255,0.04)",
@@ -1236,9 +1181,10 @@ const CompactSearch = memo(
                 outline: "none",
                 color: "rgba(255,255,255,0.6)",
                 border: "1px solid rgba(255,255,255,0.06)",
-                borderRadius: "8px",
+                borderRadius: "6px",
                 width: "100%",
-                minHeight: "34px",
+                minHeight: isMobile ? "34px" : "28px",
+                height: isMobile ? "34px" : "28px",
                 transition: "all 0.2s ease",
                 fontFamily: "inherit",
               }}
@@ -1256,11 +1202,11 @@ const CompactSearch = memo(
             <span
               style={{
                 position: "absolute",
-                right: "12px",
+                right: "10px",
                 top: "50%",
                 transform: "translateY(-50%)",
                 pointerEvents: "none",
-                fontSize: "0.3rem",
+                fontSize: "0.25rem",
                 opacity: 0.3,
                 color: "#fff",
               }}
@@ -1977,7 +1923,7 @@ const HeroSectionBanks = memo(
               gap: "16px",
             }}
           >
-            {/* Left - Title & Description */}
+            {/* Left - Title & Description & Interest Rate */}
             <motion.div
               variants={itemVariants}
               style={{ flex: "1", minWidth: "200px" }}
@@ -2084,7 +2030,7 @@ const HeroSectionBanks = memo(
                 </motion.p>
               )}
 
-              {/* Interest Rate */}
+              {/* Interest Rate - Left Side */}
               {showInterestRate && currentBg?.rate && (
                 <InterestRate
                   rate={currentBg.rate}
@@ -2095,7 +2041,7 @@ const HeroSectionBanks = memo(
               )}
             </motion.div>
 
-            {/* Right - Slide Counter & Financial Stats */}
+            {/* Right - Slide Counter & Financial Stats & Popular Tags */}
             <motion.div
               variants={itemVariants}
               style={{
@@ -2104,6 +2050,7 @@ const HeroSectionBanks = memo(
                 alignItems: "flex-end",
                 gap: "12px",
                 flexShrink: 0,
+                width: isMobile ? "100%" : "auto",
               }}
             >
               {/* Slide Counter - Above Stats */}
@@ -2116,23 +2063,51 @@ const HeroSectionBanks = memo(
                 />
               )}
 
-              {/* Financial Stats */}
+              {/* Financial Stats - Full Width on Mobile */}
               {showFinancialStats && (
-                <FinancialStats
-                  stats={[
-                    { value: "$2.5B", label: "Assets Under Management" },
-                    { value: "99.9%", label: "Customer Satisfaction" },
-                    { value: "50K+", label: "Happy Customers" },
-                    { value: "24/7", label: "Support Available" },
-                  ]}
-                  siteColor={siteColor}
-                  isMobile={isMobile}
-                />
+                <div style={{ width: "100%" }}>
+                  <FinancialStats
+                    stats={[
+                      { value: "$2.5B", label: "Assets Under Management" },
+                      { value: "99.9%", label: "Customer Satisfaction" },
+                      { value: "50K+", label: "Happy Customers" },
+                      { value: "24/7", label: "Support Available" },
+                    ]}
+                    siteColor={siteColor}
+                    isMobile={isMobile}
+                  />
+                </div>
+              )}
+
+              {/* Popular Tags - Far Right, same level as Interest Rate - Label on Left */}
+              {showPopularTags && (
+                <div style={{ width: "100%", maxWidth: isMobile ? "100%" : "100%" }}>
+                  <Suspense fallback={null}>
+                    <PopularSearchTags
+                      popularPosts={popularPosts}
+                      theme={propTheme || { isDarkMode, siteColor }}
+                      onSearchClick={onPopularSearch}
+                      color={popularTagsColor}
+                      config={{
+                        showLabel: true,
+                        showCounts: true,
+                        showRemainingIndicator: true,
+                        enableHoverEffects: true,
+                        enableClickFeedback: true,
+                        useContextData: true,
+                        showEmoji: true,
+                        ...propPopularTagsConfig,
+                      }}
+                    />
+                  </Suspense>
+                </div>
               )}
             </motion.div>
           </motion.div>
 
-          {/* Bottom Section - CTA, Search, Cards & Thumbnails */}
+
+
+          {/* Bottom Section - CTA, Search & Thumbnails */}
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -2150,7 +2125,7 @@ const HeroSectionBanks = memo(
                 display: "flex",
                 flexDirection: isMobile ? "column" : "row",
                 alignItems: "center",
-                gap: isMobile ? "12px" : "16px",
+                gap: isMobile ? "10px" : "12px",
                 flexWrap: "wrap",
                 width: "100%",
               }}
@@ -2172,12 +2147,12 @@ const HeroSectionBanks = memo(
                   }}
                   whileTap={{ scale: 0.97 }}
                   style={{
-                    padding: isMobile ? "10px 22px" : "12px 28px",
-                    borderRadius: "12px",
+                    padding: isMobile ? "10px 20px" : "10px 24px",
+                    borderRadius: "10px",
                     border: "none",
                     background: `linear-gradient(135deg, ${siteColor}, ${siteColorDark})`,
                     color: "#ffffff",
-                    fontSize: isMobile ? "0.8rem" : "0.9rem",
+                    fontSize: isMobile ? "0.8rem" : "0.85rem",
                     fontWeight: "600",
                     cursor: "pointer",
                     display: "inline-flex",
@@ -2185,12 +2160,14 @@ const HeroSectionBanks = memo(
                     gap: "6px",
                     boxShadow: `0 4px 20px ${hexToRgba(siteColor, 0.15)}`,
                     transition: "all 0.3s ease",
+                    minHeight: isMobile ? "44px" : "44px",
+                    height: isMobile ? "44px" : "44px",
                   }}
                 >
-                  Open Account
+                  Learn More
                   <svg
-                    width="16"
-                    height="16"
+                    width="14"
+                    height="14"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -2210,24 +2187,26 @@ const HeroSectionBanks = memo(
                   }}
                   whileTap={{ scale: 0.97 }}
                   style={{
-                    padding: isMobile ? "10px 22px" : "12px 28px",
-                    borderRadius: "12px",
+                    padding: isMobile ? "10px 20px" : "10px 24px",
+                    borderRadius: "10px",
                     border: "1px solid rgba(255,255,255,0.04)",
                     background: "rgba(255,255,255,0.01)",
                     color: "rgba(255,255,255,0.5)",
-                    fontSize: isMobile ? "0.8rem" : "0.9rem",
+                    fontSize: isMobile ? "0.8rem" : "0.85rem",
                     fontWeight: "500",
                     cursor: "pointer",
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "6px",
                     transition: "all 0.3s ease",
+                    minHeight: isMobile ? "44px" : "44px",
+                    height: isMobile ? "44px" : "44px",
                   }}
                 >
-                  Learn More
+                  Explore Now
                   <svg
-                    width="16"
-                    height="16"
+                    width="14"
+                    height="14"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -2287,7 +2266,7 @@ const HeroSectionBanks = memo(
                 style={{
                   display: "grid",
                   gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)",
-                  gap: isMobile ? "10px" : "14px",
+                  gap: isMobile ? "8px" : "10px",
                   marginTop: "2px",
                 }}
               >
@@ -2323,30 +2302,6 @@ const HeroSectionBanks = memo(
                 />
               </motion.div>
             )}
-
-            {/* Popular Tags */}
-            {showPopularTags && (
-              <motion.div variants={itemVariants}>
-                <Suspense fallback={null}>
-                  <PopularSearchTags
-                    popularPosts={popularPosts}
-                    theme={propTheme || { isDarkMode, siteColor }}
-                    onSearchClick={onPopularSearch}
-                    color={popularTagsColor}
-                    config={{
-                      showLabel: true,
-                      showCounts: true,
-                      showRemainingIndicator: true,
-                      enableHoverEffects: true,
-                      enableClickFeedback: true,
-                      useContextData: true,
-                      showEmoji: true,
-                      ...propPopularTagsConfig,
-                    }}
-                  />
-                </Suspense>
-              </motion.div>
-            )}
           </motion.div>
 
           {/* Navigation Arrows */}
@@ -2364,8 +2319,8 @@ const HeroSectionBanks = memo(
                   left: "16px",
                   top: "50%",
                   transform: "translateY(-50%)",
-                  width: "44px",
-                  height: "44px",
+                  width: "40px",
+                  height: "40px",
                   borderRadius: "50%",
                   border: "1px solid rgba(255,255,255,0.03)",
                   background: "rgba(0,0,0,0.2)",
@@ -2380,8 +2335,8 @@ const HeroSectionBanks = memo(
                 }}
               >
                 <svg
-                  width="20"
-                  height="20"
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -2405,8 +2360,8 @@ const HeroSectionBanks = memo(
                   right: "16px",
                   top: "50%",
                   transform: "translateY(-50%)",
-                  width: "44px",
-                  height: "44px",
+                  width: "40px",
+                  height: "40px",
                   borderRadius: "50%",
                   border: "1px solid rgba(255,255,255,0.03)",
                   background: "rgba(0,0,0,0.2)",
@@ -2421,8 +2376,8 @@ const HeroSectionBanks = memo(
                 }}
               >
                 <svg
-                  width="20"
-                  height="20"
+                  width="18"
+                  height="18"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"

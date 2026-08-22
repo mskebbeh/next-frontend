@@ -2,12 +2,20 @@
 import type { Metadata } from "next";
 import {
   WEBSITE_URL,
-  DEFAULT_SITE_NAME,
-  DEFAULT_DESCRIPTION,
   TWITTER_HANDLER,
   API_URL
 } from "@/api/remoteApi";
 import { remoteApi } from "@/api/remoteApi";
+
+// ============================================================
+// FALLBACK CONSTANTS - USED WHEN API FAILS
+// ============================================================
+
+export const FALLBACK_SITE_NAME = 'ICONTECH';
+export const FALLBACK_SUBTITLE = 'Business I.T Solutions';
+export const FALLBACK_DESCRIPTION = 'IconTech provides innovative Business I.T Solutions, software development, and technology consulting services in The Gambia.';
+export const FALLBACK_KEYWORDS = ['ICONTECH', 'Business IT Solutions', 'software development', 'IT consulting', 'technology services', 'Gambia', 'web development', 'mobile apps', 'enterprise software', 'digital transformation'];
+export const FALLBACK_SITE_COLOR = '#0562d2';
 
 // ============================================================
 // TYPES
@@ -31,13 +39,11 @@ export interface AboutResponse {
   site_slug: string;
   is_active: number;
   is_default: number;
-  site_color?: string;
-  navigation?: string;
+  site_color?: string; // ✅ Only site_color, no color
   name?: string;
   slug?: string;
   subtitle?: string;
   tagline?: string;
-  description?: string;
   meta_description?: string;
   meta_keywords?: string | string[];
   twitter?: string;
@@ -48,14 +54,8 @@ export interface AboutResponse {
   favicon_url?: string;
   website_image?: string;
   og_image?: string;
-  color?: string;
   locale?: string;
-  about_title?: string;
-  about_content?: string;
-  mission?: string;
-  vision?: string;
-  values?: string[];
-  team?: any[];
+  aboutus?: string;
   [key: string]: any;
 }
 
@@ -76,13 +76,11 @@ let cachedLanguages: any[] | null = null;
 
 const APP_URL = API_URL;
 
-// lib/seo.ts - Update the fetchAPI function
 async function fetchAPI<T>(endpoint: string): Promise<T | null> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 8000);
 
   try {
-    // ✅ Ensure no double slashes
     const baseUrl = APP_URL.replace(/\/+$/, '');
     const url = `${baseUrl}${endpoint}`;
     console.log(`🌐 Fetching: ${url}`);
@@ -105,7 +103,6 @@ async function fetchAPI<T>(endpoint: string): Promise<T | null> {
 
     const result = await response.json();
     
-    // Handle the response format from /api/settings
     if (result && result.success === true && Array.isArray(result.data)) {
       return result.data as T;
     }
@@ -130,9 +127,6 @@ async function fetchAPI<T>(endpoint: string): Promise<T | null> {
 // CORE API FUNCTIONS
 // ============================================================
 
-/**
- * Fetch settings data from /api/settings
- */
 async function fetchSettingsData(siteSlug?: string): Promise<AboutResponse[]> {
   const endpoint = siteSlug ? `/api/settings?site=${siteSlug}` : "/api/settings";
   console.log(`🔄 Fetching settings data from: ${endpoint}`);
@@ -148,9 +142,6 @@ async function fetchSettingsData(siteSlug?: string): Promise<AboutResponse[]> {
   return data;
 }
 
-/**
- * Fetch all sites from the settings endpoint
- */
 async function fetchAllSitesFromAPI(): Promise<AboutResponse[]> {
   if (cachedAllSites !== null && Date.now() - lastCacheUpdate < CACHE_TTL) {
     console.log(`📦 Using cached sites (${cachedAllSites.length} sites)`);
@@ -175,9 +166,6 @@ async function fetchAllSitesFromAPI(): Promise<AboutResponse[]> {
   return [];
 }
 
-/**
- * Fetch a specific site by slug from settings endpoint
- */
 async function fetchSiteBySlugFromAPI(siteSlug: string): Promise<AboutResponse | null> {
   console.log(`🔄 Fetching site "${siteSlug}" from settings API...`);
 
@@ -211,17 +199,14 @@ async function fetchSiteBySlugFromAPI(siteSlug: string): Promise<AboutResponse |
 }
 
 // ============================================================
-// MAPPING FUNCTIONS
+// MAPPING FUNCTIONS - Using API data with FALLBACK
 // ============================================================
 
 function mapSettingsToSiteData(site: AboutResponse): SiteData {
   const subtitle = 
     site.subtitle || 
     site.tagline || 
-    (site as any).sub_title || 
-    (site as any).subtitle_text || 
-    (site as any).site_subtitle || 
-    "";
+    FALLBACK_SUBTITLE;
 
   let twitterHandle = site.twitter || site.twitter_handle || "";
   if (twitterHandle) {
@@ -235,10 +220,8 @@ function mapSettingsToSiteData(site: AboutResponse): SiteData {
 
   const description = 
     site.meta_description || 
-    site.description || 
-    site.about_content || 
-    (site as any).about_description ||
-    DEFAULT_DESCRIPTION;
+    site.aboutus || 
+    FALLBACK_DESCRIPTION;
 
   let keywords: string[] = [];
   if (site.meta_keywords) {
@@ -252,17 +235,17 @@ function mapSettingsToSiteData(site: AboutResponse): SiteData {
     }
   }
 
-  if (keywords.length === 0 && site.site_name) {
-    keywords = [site.site_name, 'technology', 'solutions', 'innovation'];
+  if (keywords.length === 0) {
+    keywords = [...FALLBACK_KEYWORDS];
   }
 
   const logo = site.logo || site.logo_url || "";
   const favicon = site.favicon || site.favicon_url || "";
   const ogImage = site.website_image || site.og_image || site.logo || "";
-  const siteColor = site.site_color || site.color || "#0f3860";
+  const siteColor = site.site_color || FALLBACK_SITE_COLOR; // ✅ Only site_color
 
   return {
-    siteName: site.site_name || site.name || DEFAULT_SITE_NAME,
+    siteName: site.site_name || site.name || FALLBACK_SITE_NAME,
     subtitle: subtitle,
     description: description,
     keywords: keywords,
@@ -275,31 +258,48 @@ function mapSettingsToSiteData(site: AboutResponse): SiteData {
 }
 
 // ============================================================
-// TITLE HELPERS
+// TITLE HELPERS - Using FALLBACK
 // ============================================================
 
-export function getBaseSiteTitle(siteName: string, subtitle?: string): string {
-  const name = siteName || DEFAULT_SITE_NAME;
+export function getDefaultSiteTitle(): string {
+  return `${FALLBACK_SITE_NAME} - ${FALLBACK_SUBTITLE}`;
+}
 
-  if (subtitle && subtitle.trim() !== "" && subtitle !== name) {
-    return `${name} | ${subtitle}`;
+export function getBaseSiteTitle(siteName?: string, subtitle?: string): string {
+  const name = siteName || FALLBACK_SITE_NAME;
+  const cleanSubtitle = subtitle?.trim() || "";
+
+  if (cleanSubtitle && cleanSubtitle !== name) {
+    return `${name} - ${cleanSubtitle}`;
   }
+  
+  if (cleanSubtitle === name) {
+    return name;
+  }
+  
   return name;
 }
 
 export function generatePageTitle(
-  pageName: string,
-  siteName: string,
+  pageName?: string,
+  siteName?: string,
   subtitle?: string,
 ): string {
-  const name = siteName || DEFAULT_SITE_NAME;
-  const baseTitle = getBaseSiteTitle(name, subtitle);
-
-  if (!pageName || pageName === "Home" || pageName === name) {
+  const name = siteName || FALLBACK_SITE_NAME;
+  const cleanPageName = pageName?.trim() || "";
+  const cleanSubtitle = subtitle?.trim() || "";
+  
+  if (!cleanPageName || cleanPageName === "Home" || cleanPageName === name) {
+    return getBaseSiteTitle(name, cleanSubtitle);
+  }
+  
+  const baseTitle = getBaseSiteTitle(name, cleanSubtitle);
+  
+  if (baseTitle.includes(cleanPageName)) {
     return baseTitle;
   }
-
-  return `${pageName} | ${baseTitle}`;
+  
+  return `${cleanPageName} | ${baseTitle}`;
 }
 
 export function getDynamicTitle(siteName: string, subtitle: string): string {
@@ -325,9 +325,6 @@ export function getSitePageTitle(
 // PUBLIC FUNCTIONS
 // ============================================================
 
-/**
- * Get all sites - Fetches from /api/settings
- */
 export async function getSites(): Promise<AboutResponse[]> {
   try {
     const sites = await fetchAllSitesFromAPI();
@@ -338,23 +335,16 @@ export async function getSites(): Promise<AboutResponse[]> {
   }
 }
 
-/**
- * Get locales - Now properly fetches from /api/languages
- * This matches your Laravel backend and remoteApi.ts
- */
 export async function getLocales(): Promise<string[]> {
-  // Return cached locales if available
   if (cachedLocales !== null && Date.now() - lastCacheUpdate < CACHE_TTL) {
     console.log(`📦 Using cached locales: ${cachedLocales}`);
     return cachedLocales;
   }
 
   try {
-    // Use the remoteApi to get languages (consistent with your app)
     const languages = await remoteApi.getActiveLanguages();
     
     if (languages && Array.isArray(languages) && languages.length > 0) {
-      // Extract language codes from the languages array
       const locales = languages
         .map((lang: any) => lang.code)
         .filter(Boolean);
@@ -365,7 +355,6 @@ export async function getLocales(): Promise<string[]> {
       return locales;
     }
 
-    // Fallback: Try to get locales from sites
     const sites = await getSites();
     if (sites && Array.isArray(sites) && sites.length > 0) {
       const localeSet = new Set<string>();
@@ -373,7 +362,6 @@ export async function getLocales(): Promise<string[]> {
         if (site.locale) {
           localeSet.add(site.locale);
         }
-        // Check site_slug for locale hints
         if (site.site_slug) {
           const parts = site.site_slug.split('-');
           if (parts.length > 1 && parts[0].length === 2) {
@@ -391,7 +379,6 @@ export async function getLocales(): Promise<string[]> {
       }
     }
 
-    // Default fallback - use languages from remoteApi if available
     const defaultLanguages = await remoteApi.getActiveLanguages();
     if (defaultLanguages && defaultLanguages.length > 0) {
       const locales = defaultLanguages.map((l: any) => l.code).filter(Boolean);
@@ -403,12 +390,10 @@ export async function getLocales(): Promise<string[]> {
       }
     }
 
-    // Ultimate fallback - based on your actual supported languages
     console.warn('⚠️ No locales found, using default: ["en", "fr"]');
-    return ['en', 'fr']; // Update this with your actual supported languages
+    return ['en', 'fr'];
   } catch (error) {
     console.error('❌ Failed to fetch locales:', error);
-    // Try to get from remoteApi as fallback
     try {
       const languages = await remoteApi.getActiveLanguages();
       const locales = languages.map((l: any) => l.code).filter(Boolean);
@@ -418,13 +403,10 @@ export async function getLocales(): Promise<string[]> {
     } catch (e) {
       console.error('❌ Failed to get languages from remoteApi:', e);
     }
-    return ['en', 'fr']; // Update this with your actual supported languages
+    return ['en', 'fr'];
   }
 }
 
-/**
- * Get all languages - Using remoteApi for consistency
- */
 export async function getLanguages(): Promise<any[]> {
   if (cachedLanguages !== null && Date.now() - lastCacheUpdate < CACHE_TTL) {
     return cachedLanguages;
@@ -441,9 +423,6 @@ export async function getLanguages(): Promise<any[]> {
   }
 }
 
-/**
- * Get default language
- */
 export async function getDefaultLanguage(): Promise<string> {
   try {
     const defaultLang = await remoteApi.getDefaultLanguage();
@@ -454,9 +433,24 @@ export async function getDefaultLanguage(): Promise<string> {
   }
 }
 
-/**
- * Get default site data
- */
+// ============================================================
+// SITE DATA FUNCTIONS - Using FALLBACK
+// ============================================================
+
+function getFallbackSiteData(siteSlug?: string): SiteData {
+  return {
+    siteName: siteSlug ? siteSlug.charAt(0).toUpperCase() + siteSlug.slice(1) : FALLBACK_SITE_NAME,
+    subtitle: FALLBACK_SUBTITLE,
+    description: FALLBACK_DESCRIPTION,
+    keywords: [...FALLBACK_KEYWORDS],
+    twitterHandle: "",
+    logo: "",
+    favicon: "",
+    ogImage: "",
+    siteColor: FALLBACK_SITE_COLOR,
+  };
+}
+
 export async function getSiteData(): Promise<SiteData> {
   try {
     const sites = await fetchAllSitesFromAPI();
@@ -464,39 +458,16 @@ export async function getSiteData(): Promise<SiteData> {
 
     if (!defaultSite) {
       console.warn("⚠️ No default site found, using fallback");
-      return {
-        siteName: DEFAULT_SITE_NAME,
-        subtitle: "",
-        description: DEFAULT_DESCRIPTION,
-        keywords: ["technology", "solutions"],
-        twitterHandle: "",
-        logo: "",
-        favicon: "",
-        ogImage: "",
-        siteColor: "#0f3860",
-      };
+      return getFallbackSiteData();
     }
 
     return mapSettingsToSiteData(defaultSite);
   } catch (error) {
     console.error("❌ Failed to fetch default site data:", error);
-    return {
-      siteName: DEFAULT_SITE_NAME,
-      subtitle: "",
-      description: DEFAULT_DESCRIPTION,
-      keywords: ["technology", "solutions"],
-      twitterHandle: "",
-      logo: "",
-      favicon: "",
-      ogImage: "",
-      siteColor: "#0f3860",
-    };
+    return getFallbackSiteData();
   }
 }
 
-/**
- * Get site data for a specific site
- */
 export async function getSiteDataForSite(siteSlug: string): Promise<SiteData> {
   try {
     console.log(`🔍 Getting site data for slug: "${siteSlug}"`);
@@ -510,17 +481,9 @@ export async function getSiteDataForSite(siteSlug: string): Promise<SiteData> {
 
     if (!site) {
       console.warn(`⚠️ Site "${siteSlug}" not found, using default data`);
-      return {
-        siteName: siteSlug.charAt(0).toUpperCase() + siteSlug.slice(1),
-        subtitle: "",
-        description: DEFAULT_DESCRIPTION,
-        keywords: ["technology", "solutions"],
-        twitterHandle: "",
-        logo: "",
-        favicon: "",
-        ogImage: "",
-        siteColor: "#0f3860",
-      };
+      const fallbackData = getFallbackSiteData(siteSlug);
+      cachedSiteData[siteSlug] = fallbackData;
+      return fallbackData;
     }
 
     const data = mapSettingsToSiteData(site);
@@ -536,23 +499,10 @@ export async function getSiteDataForSite(siteSlug: string): Promise<SiteData> {
       return cachedSiteData[siteSlug];
     }
 
-    return {
-      siteName: siteSlug.charAt(0).toUpperCase() + siteSlug.slice(1),
-      subtitle: "",
-      description: DEFAULT_DESCRIPTION,
-      keywords: ["technology", "solutions"],
-      twitterHandle: "",
-      logo: "",
-      favicon: "",
-      ogImage: "",
-      siteColor: "#0f3860",
-    };
+    return getFallbackSiteData(siteSlug);
   }
 }
 
-/**
- * Get site data for a specific site by ID
- */
 export async function getSiteDataForSiteId(siteId: number): Promise<SiteData> {
   try {
     const sites = await fetchAllSitesFromAPI();
@@ -568,33 +518,13 @@ export async function getSiteDataForSiteId(siteId: number): Promise<SiteData> {
 
     if (!foundSite) {
       console.warn(`⚠️ Site with ID ${siteId} not found, using fallback`);
-      return {
-        siteName: "Site",
-        subtitle: "",
-        description: DEFAULT_DESCRIPTION,
-        keywords: ["technology", "solutions"],
-        twitterHandle: "",
-        logo: "",
-        favicon: "",
-        ogImage: "",
-        siteColor: "#0f3860",
-      };
+      return getFallbackSiteData();
     }
 
     return mapSettingsToSiteData(foundSite);
   } catch (error) {
     console.error(`❌ Failed to fetch site data for ID ${siteId}:`, error);
-    return {
-      siteName: "Site",
-      subtitle: "",
-      description: DEFAULT_DESCRIPTION,
-      keywords: ["technology", "solutions"],
-      twitterHandle: "",
-      logo: "",
-      favicon: "",
-      ogImage: "",
-      siteColor: "#0f3860",
-    };
+    return getFallbackSiteData();
   }
 }
 
@@ -624,7 +554,7 @@ export function getAlternateLocales(
 }
 
 // ============================================================
-// METADATA FUNCTIONS
+// METADATA FUNCTIONS - Using FALLBACK
 // ============================================================
 
 export async function getDefaultMetadata(): Promise<Metadata> {
@@ -745,13 +675,104 @@ export async function getDefaultMetadata(): Promise<Metadata> {
       },
     };
   } catch (error) {
-    console.error("❌ Failed to get default metadata:", error);
+    console.error("❌ Failed to get default metadata, using fallback:", error);
     return {
-      title: DEFAULT_SITE_NAME,
-      description: DEFAULT_DESCRIPTION,
+      metadataBase: new URL(WEBSITE_URL),
+      title: getDefaultSiteTitle(),
+      description: FALLBACK_DESCRIPTION,
+      keywords: FALLBACK_KEYWORDS,
+      applicationName: FALLBACK_SITE_NAME,
+      generator: "Next.js",
+      creator: FALLBACK_SITE_NAME,
+      publisher: FALLBACK_SITE_NAME,
+      authors: [
+        {
+          name: FALLBACK_SITE_NAME,
+          url: WEBSITE_URL,
+        },
+      ],
+      referrer: "origin-when-cross-origin",
+      alternates: {
+        canonical: WEBSITE_URL,
+      },
+      formatDetection: {
+        email: false,
+        address: false,
+        telephone: false,
+      },
       robots: {
         index: true,
         follow: true,
+        nocache: false,
+        googleBot: {
+          index: true,
+          follow: true,
+          noimageindex: false,
+          "max-image-preview": "large",
+          "max-video-preview": -1,
+          "max-snippet": -1,
+        },
+      },
+      openGraph: {
+        title: getDefaultSiteTitle(),
+        description: FALLBACK_DESCRIPTION,
+        url: WEBSITE_URL,
+        siteName: FALLBACK_SITE_NAME,
+        locale: "en_GM",
+        type: "website",
+        images: [
+          {
+            url: '/og-image.jpg',
+            width: 1200,
+            height: 630,
+            alt: FALLBACK_SITE_NAME,
+          },
+        ],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: getDefaultSiteTitle(),
+        description: FALLBACK_DESCRIPTION,
+        creator: TWITTER_HANDLER,
+        images: ['/og-image.jpg'],
+      },
+      appleWebApp: {
+        capable: true,
+        title: FALLBACK_SITE_NAME,
+        statusBarStyle: "default",
+      },
+      icons: {
+        icon: [
+          {
+            url: '/favicon.ico',
+          },
+          {
+            url: '/favicon.ico',
+            sizes: "192x192",
+            type: "image/png",
+          },
+          {
+            url: '/favicon.ico',
+            sizes: "512x512",
+            type: "image/png",
+          },
+        ],
+        shortcut: '/favicon.ico',
+        apple: [
+          {
+            url: '/favicon.ico',
+            sizes: "180x180",
+            type: "image/png",
+          },
+        ],
+      },
+      manifest: `${WEBSITE_URL}site.webmanifest`,
+      category: "Technology",
+      verification: {},
+      other: {
+        "geo.region": "GM",
+        "geo.country": "The Gambia",
+        "geo.placename": "Banjul",
       },
     };
   }
@@ -805,105 +826,153 @@ export async function createPageMetadata({
   ogImage?: string;
   siteSlug?: string;
 }): Promise<Metadata> {
-  let siteData: SiteData;
+  try {
+    let siteData: SiteData;
 
-  if (siteSlug) {
-    siteData = await getSiteDataForSite(siteSlug);
-  } else {
-    siteData = await getSiteData();
-  }
+    if (siteSlug) {
+      siteData = await getSiteDataForSite(siteSlug);
+    } else {
+      siteData = await getSiteData();
+    }
 
-  const siteUrl = WEBSITE_URL;
-  const {
-    siteName,
-    subtitle,
-    description: defaultDescription,
-    keywords: defaultKeywords,
-    twitterHandle,
-    ogImage: siteOgImage,
-    siteColor,
-  } = siteData;
+    const siteUrl = WEBSITE_URL;
+    const {
+      siteName,
+      subtitle,
+      description: defaultDescription,
+      keywords: defaultKeywords,
+      twitterHandle,
+      ogImage: siteOgImage,
+      siteColor,
+    } = siteData;
 
-  const imageUrl =
-    ogImage || image || siteOgImage || `${WEBSITE_URL}og-image.jpg`;
+    const imageUrl =
+      ogImage || image || siteOgImage || `${WEBSITE_URL}og-image.jpg`;
 
-  const pageTitle = ogTitle || title;
-  const finalTitle = generatePageTitle(pageTitle, siteName, subtitle);
+    const pageTitle = ogTitle || title;
+    const finalTitle = generatePageTitle(pageTitle, siteName, subtitle);
 
-  const finalDescription = ogDescription || description || defaultDescription;
-  const combinedKeywords = [...defaultKeywords, ...keywords];
+    const finalDescription = ogDescription || description || defaultDescription;
+    const combinedKeywords = [...defaultKeywords, ...keywords];
 
-  // Get actual supported locales if not provided
-  let actualSupportedLocales = supportedLocales;
-  if (!actualSupportedLocales || actualSupportedLocales.length === 0) {
-    actualSupportedLocales = await getLocales();
-  }
+    let actualSupportedLocales = supportedLocales;
+    if (!actualSupportedLocales || actualSupportedLocales.length === 0) {
+      actualSupportedLocales = await getLocales();
+    }
 
-  const fullPath = locale && locale !== "en" ? `${locale}${path}` : path;
-  const canonicalUrl = siteSlug
-    ? `${siteUrl}${locale}/${siteSlug}${path}`
-    : `${siteUrl}${fullPath}`;
+    const fullPath = locale && locale !== "en" ? `${locale}${path}` : path;
+    const canonicalUrl = siteSlug
+      ? `${siteUrl}${locale}/${siteSlug}${path}`
+      : `${siteUrl}${fullPath}`;
 
-  const ogLocaleFinal = ogLocale || getOpenGraphLocale(locale);
+    const ogLocaleFinal = ogLocale || getOpenGraphLocale(locale);
 
-  const alternateLocales =
-    actualSupportedLocales.length > 0
-      ? getAlternateLocales(locale, siteUrl, actualSupportedLocales)
-      : {};
+    const alternateLocales =
+      actualSupportedLocales.length > 0
+        ? getAlternateLocales(locale, siteUrl, actualSupportedLocales)
+        : {};
 
-  const alternateOgLocales = actualSupportedLocales
-    .filter((lang) => lang !== locale)
-    .map((lang) => getOpenGraphLocale(lang));
+    const alternateOgLocales = actualSupportedLocales
+      .filter((lang) => lang !== locale)
+      .map((lang) => getOpenGraphLocale(lang));
 
-  return {
-    metadataBase: new URL(siteUrl),
-    title: finalTitle,
-    description: finalDescription,
-    keywords: combinedKeywords.length > 0 ? combinedKeywords : undefined,
-    applicationName: siteName,
-    alternates: {
-      canonical: canonicalUrl,
-      languages:
-        Object.keys(alternateLocales).length > 0 ? alternateLocales : undefined,
-    },
-    openGraph: {
+    return {
+      metadataBase: new URL(siteUrl),
       title: finalTitle,
       description: finalDescription,
-      url: ogUrl || canonicalUrl,
-      siteName: ogSiteName || siteName,
-      locale: ogLocaleFinal,
-      type: ogType,
-      alternateLocale:
-        alternateOgLocales.length > 0 ? alternateOgLocales : undefined,
-      images: [
-        {
-          url: imageUrl,
-          width: 1200,
-          height: 630,
-          alt: siteName,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: finalTitle,
-      description: finalDescription,
-      images: [imageUrl],
-      ...(twitterHandle && { creator: `@${twitterHandle}` }),
-      ...(twitterHandle && { site: `@${twitterHandle}` }),
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
+      keywords: combinedKeywords.length > 0 ? combinedKeywords : undefined,
+      applicationName: siteName,
+      alternates: {
+        canonical: canonicalUrl,
+        languages:
+          Object.keys(alternateLocales).length > 0 ? alternateLocales : undefined,
+      },
+      openGraph: {
+        title: finalTitle,
+        description: finalDescription,
+        url: ogUrl || canonicalUrl,
+        siteName: ogSiteName || siteName,
+        locale: ogLocaleFinal,
+        type: ogType,
+        alternateLocale:
+          alternateOgLocales.length > 0 ? alternateOgLocales : undefined,
+        images: [
+          {
+            url: imageUrl,
+            width: 1200,
+            height: 630,
+            alt: siteName,
+          },
+        ],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: finalTitle,
+        description: finalDescription,
+        images: [imageUrl],
+        ...(twitterHandle && { creator: `@${twitterHandle}` }),
+        ...(twitterHandle && { site: `@${twitterHandle}` }),
+      },
+      robots: {
         index: true,
         follow: true,
-        "max-image-preview": "large",
-        "max-video-preview": -1,
-        "max-snippet": -1,
+        googleBot: {
+          index: true,
+          follow: true,
+          "max-image-preview": "large",
+          "max-video-preview": -1,
+          "max-snippet": -1,
+        },
       },
-    },
-  };
+    };
+  } catch (error) {
+    console.error('❌ Error creating page metadata, using fallback:', error);
+    const fallbackTitle = title || getDefaultSiteTitle();
+    return {
+      metadataBase: new URL(WEBSITE_URL),
+      title: fallbackTitle,
+      description: description || FALLBACK_DESCRIPTION,
+      keywords: [...FALLBACK_KEYWORDS, ...keywords],
+      alternates: {
+        canonical: `${WEBSITE_URL}${path || ''}`,
+      },
+      robots: {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          "max-image-preview": "large",
+          "max-video-preview": -1,
+          "max-snippet": -1,
+        },
+      },
+      openGraph: {
+        title: fallbackTitle,
+        description: description || FALLBACK_DESCRIPTION,
+        url: `${WEBSITE_URL}${path || ''}`,
+        siteName: FALLBACK_SITE_NAME,
+        locale: ogLocale || getOpenGraphLocale(locale || 'en'),
+        type: ogType || 'website',
+        images: [
+          {
+            url: ogImage || image || '/og-image.jpg',
+            width: 1200,
+            height: 630,
+            alt: fallbackTitle,
+          },
+        ],
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: fallbackTitle,
+        description: description || FALLBACK_DESCRIPTION,
+        images: [ogImage || image || '/og-image.jpg'],
+        creator: TWITTER_HANDLER,
+        site: TWITTER_HANDLER,
+      },
+    };
+  }
 }
 
 /**
@@ -974,7 +1043,6 @@ export async function createPageMetadataWithSiteData({
   const finalDescription = ogDescription || description || defaultDescription;
   const combinedKeywords = [...defaultKeywords, ...keywords];
 
-  // Get actual supported locales if not provided
   let actualSupportedLocales = supportedLocales;
   if (!actualSupportedLocales || actualSupportedLocales.length === 0) {
     actualSupportedLocales = await getLocales();
@@ -1057,11 +1125,18 @@ export async function getSafeMetadata(
   } catch (error) {
     console.error("Failed to generate metadata:", error);
     return {
-      title: "Default Title",
-      description: "Default Description",
+      metadataBase: new URL(WEBSITE_URL),
+      title: getDefaultSiteTitle(),
+      description: FALLBACK_DESCRIPTION,
       robots: {
         index: true,
         follow: true,
+      },
+      openGraph: {
+        title: getDefaultSiteTitle(),
+        description: FALLBACK_DESCRIPTION,
+        url: WEBSITE_URL,
+        type: 'website',
       },
     };
   }
@@ -1097,33 +1172,23 @@ export function getCacheStats(): {
 }
 
 // ============================================================
-// CONTEXT INTEGRATION HELPERS
+// CONTEXT INTEGRATION HELPERS - Using FALLBACK
 // ============================================================
 
 export function getSiteDataFromContext(contextData: any): SiteData {
   if (!contextData) {
-    return {
-      siteName: DEFAULT_SITE_NAME,
-      subtitle: "",
-      description: DEFAULT_DESCRIPTION,
-      keywords: [],
-      twitterHandle: "",
-      logo: "",
-      favicon: "",
-      ogImage: "",
-      siteColor: "#0f3860",
-    };
+    return getFallbackSiteData();
   }
 
   const aboutData = contextData.aboutData || {};
 
   return {
-    siteName: aboutData.name || aboutData.site_name || DEFAULT_SITE_NAME,
-    subtitle: aboutData.subtitle || aboutData.tagline || "",
+    siteName: aboutData.name || aboutData.site_name || FALLBACK_SITE_NAME,
+    subtitle: aboutData.subtitle || aboutData.tagline || FALLBACK_SUBTITLE,
     description:
       aboutData.meta_description ||
       aboutData.description ||
-      DEFAULT_DESCRIPTION,
+      FALLBACK_DESCRIPTION,
     keywords: aboutData.meta_keywords
       ? typeof aboutData.meta_keywords === "string"
         ? aboutData.meta_keywords
@@ -1131,13 +1196,13 @@ export function getSiteDataFromContext(contextData: any): SiteData {
             .map((k: string) => k.trim())
             .filter(Boolean)
         : aboutData.meta_keywords
-      : [],
+      : [...FALLBACK_KEYWORDS],
     twitterHandle: aboutData.twitter || aboutData.twitter_handle || "",
     logo: aboutData.logo || aboutData.logo_url || "",
     favicon: aboutData.favicon || aboutData.favicon_url || "",
     ogImage:
       aboutData.website_image || aboutData.og_image || aboutData.logo || "",
-    siteColor: aboutData.site_color || aboutData.color || "#0f3860",
+    siteColor: aboutData.site_color || FALLBACK_SITE_COLOR, // ✅ Only site_color
   };
 }
 
@@ -1162,9 +1227,9 @@ export function createMetadataFromContext({
   const siteData = getSiteDataFromContext(contextData);
   const { siteName, subtitle } = siteData;
 
-  const finalTitle = generatePageTitle(title, siteName, subtitle);
+  const finalTitle = generatePageTitle(title, siteName, subtitle) || getDefaultSiteTitle();
   const finalDescription =
-    description || siteData.description || DEFAULT_DESCRIPTION;
+    description || siteData.description || FALLBACK_DESCRIPTION;
   const imageUrl = image || siteData.ogImage || `${WEBSITE_URL}og-image.jpg`;
   const combinedKeywords = [...siteData.keywords, ...keywords];
 
@@ -1173,7 +1238,7 @@ export function createMetadataFromContext({
     title: finalTitle,
     description: finalDescription,
     keywords: combinedKeywords.length > 0 ? combinedKeywords : undefined,
-    applicationName: siteName,
+    applicationName: siteName || FALLBACK_SITE_NAME,
     alternates: {
       canonical: path ? `${WEBSITE_URL}${path}` : WEBSITE_URL,
     },
@@ -1181,14 +1246,14 @@ export function createMetadataFromContext({
       title: finalTitle,
       description: finalDescription,
       url: path ? `${WEBSITE_URL}${path}` : WEBSITE_URL,
-      siteName: siteName,
+      siteName: siteName || FALLBACK_SITE_NAME,
       type: "website",
       images: [
         {
           url: imageUrl,
           width: 1200,
           height: 630,
-          alt: siteName,
+          alt: siteName || FALLBACK_SITE_NAME,
         },
       ],
     },

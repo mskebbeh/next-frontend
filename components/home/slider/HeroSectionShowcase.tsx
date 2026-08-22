@@ -30,6 +30,9 @@ export interface HeroSectionShowcaseConfig {
   showGradientOverlay?: boolean;
   showGlassmorphism?: boolean;
   showContentOverlay?: boolean;
+  contentOverlayOpacity?: number;
+  contentOverlayColor?: string;
+  imageFit?: 'cover' | 'contain' | 'fill' | 'scale-down';
   autoPlay?: boolean;
   autoPlayInterval?: number;
   enableAnimations?: boolean;
@@ -56,6 +59,9 @@ export const DEFAULT_HERO_SHOWCASE_CONFIG: HeroSectionShowcaseConfig = {
   showGradientOverlay: true,
   showGlassmorphism: true,
   showContentOverlay: true,
+  contentOverlayOpacity: 0.85,
+  contentOverlayColor: '#0a0a14',
+  imageFit: 'fill',
   autoPlay: true,
   autoPlayInterval: 6000,
   enableAnimations: true,
@@ -178,7 +184,7 @@ const FloatingElements = memo(({
 FloatingElements.displayName = 'FloatingElements';
 
 // ============================================================
-// 🎯 GLASS CARD SLIDE - Optimized with Content Overlay Option
+// 🎯 GLASS CARD SLIDE - Optimized with Content Overlay Opacity
 // ============================================================
 const GlassSlide = memo(({ 
   slide,
@@ -187,7 +193,10 @@ const GlassSlide = memo(({
   siteColor,
   onExplore,
   isMobile,
-  showContentOverlay = true,  // Add default value
+  showContentOverlay = true,
+  contentOverlayOpacity = 0.85,
+  contentOverlayColor = '#0a0a14',
+  imageFit = 'contain',
 }: {
   slide: any;
   isActive: boolean;
@@ -195,7 +204,10 @@ const GlassSlide = memo(({
   siteColor: string;
   onExplore: (slide: any) => void;
   isMobile: boolean;
-  showContentOverlay?: boolean;  // Make optional
+  showContentOverlay?: boolean;
+  contentOverlayOpacity?: number;
+  contentOverlayColor?: string;
+  imageFit?: 'cover' | 'contain' | 'fill' | 'scale-down';
 }) => {
   return (
     <motion.div
@@ -231,7 +243,7 @@ const GlassSlide = memo(({
       }}
       onClick={() => !isActive && onExplore(slide)}
     >
-      {/* Background Image */}
+      {/* Background Image - Using img tag for better control */}
       {slide.url && (
         <div style={{
           position: 'absolute',
@@ -239,23 +251,61 @@ const GlassSlide = memo(({
           left: 0,
           right: 0,
           bottom: 0,
-          backgroundImage: `url(${slide.url})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          opacity: isActive ? 1 : 0.2,
-          transition: 'opacity 0.5s ease',
-        }} />
+          overflow: 'hidden',
+          backgroundColor: contentOverlayColor || '#0a0a14',
+        }}>
+          <img
+            src={slide.url}
+            alt={slide.alt || 'Slide image'}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: imageFit === 'fill' ? 'fill' : 'contain',
+              objectPosition: 'center',
+              opacity: isActive ? 1 : 0.2,
+              transition: 'opacity 0.5s ease',
+              display: 'block',
+            }}
+          />
+        </div>
       )}
 
-      {/* Gradient Overlay - Only show if content overlay is enabled */}
+      {/* Dark Background Base - Always present for text readability */}
+      <div style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        background: `linear-gradient(to bottom, 
+          ${hexToRgba(contentOverlayColor, 0.1)} 0%, 
+          ${hexToRgba(contentOverlayColor, 0.4)} 30%,
+          ${hexToRgba(contentOverlayColor, contentOverlayOpacity)} 60%,
+          ${hexToRgba(contentOverlayColor, contentOverlayOpacity + 0.1)} 100%
+        )`,
+        opacity: 1,
+        transition: 'opacity 0.5s ease',
+        pointerEvents: 'none',
+      }} />
+
+      {/* Gradient Overlay - Enhanced for better text readability */}
       {showContentOverlay && (
         <div style={{
           position: 'absolute',
           bottom: 0,
           left: 0,
           right: 0,
-          height: '70%',
-          background: `linear-gradient(to top, ${hexToRgba('#0a0a14', 0.95)} 0%, ${hexToRgba('#0a0a14', 0.3)} 60%, transparent 100%)`,
+          height: '75%',
+          background: `
+            linear-gradient(to top, 
+              ${hexToRgba(contentOverlayColor, contentOverlayOpacity + 0.1)} 0%, 
+              ${hexToRgba(contentOverlayColor, contentOverlayOpacity * 0.9)} 30%,
+              ${hexToRgba(contentOverlayColor, contentOverlayOpacity * 0.6)} 55%,
+              ${hexToRgba(contentOverlayColor, contentOverlayOpacity * 0.2)} 80%,
+              transparent 100%
+            )
+          `,
+          pointerEvents: 'none',
         }} />
       )}
 
@@ -275,14 +325,16 @@ const GlassSlide = memo(({
               display: 'inline-block',
               padding: '4px 14px',
               borderRadius: '100px',
-              background: hexToRgba(siteColor, 0.2),
-              border: `1px solid ${hexToRgba(siteColor, 0.1)}`,
+              background: hexToRgba(siteColor, 0.25),
+              border: `1px solid ${hexToRgba(siteColor, 0.15)}`,
               fontSize: '0.6rem',
               fontWeight: '600',
               color: siteColor,
               letterSpacing: '1px',
               textTransform: 'uppercase',
               marginBottom: '10px',
+              backdropFilter: 'blur(10px)',
+              WebkitBackdropFilter: 'blur(10px)',
             }}>
               {slide.category_name}
             </div>
@@ -300,6 +352,7 @@ const GlassSlide = memo(({
               lineHeight: '1.2',
               color: '#ffffff',
               letterSpacing: '-0.01em',
+              textShadow: '0 2px 20px rgba(0,0,0,0.5)',
             }}
           >
             {slide.title || 'Untitled'}
@@ -307,17 +360,18 @@ const GlassSlide = memo(({
 
           <motion.p
             animate={{
-              opacity: isActive ? 0.6 : 0,
+              opacity: isActive ? 0.85 : 0,
               height: isActive ? 'auto' : '0',
               marginBottom: isActive ? '16px' : '0',
             }}
             transition={{ duration: 0.3 }}
             style={{
               fontSize: isMobile ? '0.8rem' : '0.9rem',
-              color: 'rgba(255,255,255,0.6)',
+              color: 'rgba(255,255,255,0.85)',
               lineHeight: '1.5',
               overflow: 'hidden',
               maxHeight: isActive ? '60px' : '0',
+              textShadow: '0 1px 10px rgba(0,0,0,0.3)',
             }}
           >
             {slide.description || ''}
@@ -344,7 +398,7 @@ const GlassSlide = memo(({
                 fontSize: '0.85rem',
                 fontWeight: '600',
                 cursor: 'pointer',
-                boxShadow: `0 8px 30px ${hexToRgba(siteColor, 0.3)}`,
+                boxShadow: `0 8px 30px ${hexToRgba(siteColor, 0.4)}`,
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '8px',
@@ -376,6 +430,7 @@ const GlassSlide = memo(({
           fontWeight: '600',
           color: 'rgba(255,255,255,0.3)',
           letterSpacing: '1px',
+          textShadow: '0 1px 10px rgba(0,0,0,0.5)',
         }}
       >
         #{String(index + 1).padStart(2, '0')}
@@ -394,13 +449,15 @@ const GlassSlide = memo(({
             zIndex: 2,
             padding: '4px 14px',
             borderRadius: '100px',
-            background: hexToRgba(siteColor, 0.2),
-            border: `1px solid ${hexToRgba(siteColor, 0.1)}`,
+            background: hexToRgba(siteColor, 0.25),
+            border: `1px solid ${hexToRgba(siteColor, 0.15)}`,
             fontSize: '0.55rem',
             fontWeight: '500',
             color: siteColor,
             letterSpacing: '0.5px',
             textTransform: 'uppercase',
+            backdropFilter: 'blur(10px)',
+            WebkitBackdropFilter: 'blur(10px)',
           }}
         >
           {slide.category_name}
@@ -426,7 +483,7 @@ const GlassSlide = memo(({
             width: '200%',
             height: '200%',
             borderRadius: '50%',
-            background: `radial-gradient(circle, ${hexToRgba(siteColor, 0.05)} 0%, transparent 70%)`,
+            background: `radial-gradient(circle, ${hexToRgba(siteColor, 0.08)} 0%, transparent 70%)`,
             pointerEvents: 'none',
           }}
         />
@@ -665,6 +722,9 @@ const HeroSectionShowcase = memo(({
     showGradientOverlay,
     showGlassmorphism,
     showContentOverlay,
+    contentOverlayOpacity,
+    contentOverlayColor,
+    imageFit,
     autoPlay,
     autoPlayInterval,
     enableAnimations,
@@ -1381,7 +1441,10 @@ const HeroSectionShowcase = memo(({
                     siteColor={siteColor}
                     onExplore={handleExplore}
                     isMobile={isMobile}
-                    showContentOverlay={showContentOverlay ?? true} 
+                    showContentOverlay={showContentOverlay ?? true}
+                    contentOverlayOpacity={contentOverlayOpacity ?? 0.85}
+                    contentOverlayColor={contentOverlayColor ?? '#0a0a14'}
+                    imageFit={imageFit ?? 'contain'}
                   />
                 );
               })}

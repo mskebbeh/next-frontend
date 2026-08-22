@@ -228,7 +228,7 @@ export default function ContactClient({
   
   const websiteUrl = useMemo(() => WEBSITE_URL, []);
   const canonicalUrl = useMemo(() => 
-    `${websiteUrl}/${locale}/${siteSlug}/contact`,
+    `${websiteUrl}${locale}/${siteSlug}/contact`,
     [websiteUrl, locale, siteSlug]
   );
 
@@ -497,7 +497,7 @@ export default function ContactClient({
         "@type": "ListItem",
         "position": 1,
         "name": navHome,
-        "item": `${websiteUrl}/${locale}/${siteSlug}`
+        "item": `${websiteUrl}${locale}/${siteSlug}`
       },
       {
         "@type": "ListItem",

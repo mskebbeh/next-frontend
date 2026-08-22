@@ -574,7 +574,7 @@ export default function ListingsClient({
           height: clamp(32px, 5vw, 44px);
           width: clamp(32px, 5vw, 44px);
           border-radius: 10px;
-          object-fit: cover;
+          object-fit: contain;
           flex-shrink: 0;
           background: ${isDarkMode ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)'};
         }

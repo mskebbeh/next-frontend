@@ -765,12 +765,12 @@ function PostDetailsContent({
       "name": siteName,
       "logo": {
         "@type": "ImageObject",
-        "url": `${WEBSITE_URL}/logo.png`
+        "url": `${WEBSITE_URL}logo.png`
       }
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": `${websiteUrl}/${localeParam}/${siteSlug}/${categorySlug}/${tagSlug}/${postSlug}`
+      "@id": `${websiteUrl}${localeParam}/${siteSlug}/${categorySlug}/${tagSlug}/${postSlug}`
     }
   };
 

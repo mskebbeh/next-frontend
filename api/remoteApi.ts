@@ -2,8 +2,8 @@
 import axios from "axios";
 import { getGlobalLocale } from "@/context/LanguageContext";
 
-export const API_URL = "https://api.icontech.gm/";
-export const WEBSITE_URL = "https://icontech.gm";
+export const API_URL = "http://api.icontech.gm/";
+export const WEBSITE_URL = "https://icontech.gm/";
 export const DEFAULT_SITE_NAME = "ICONTECH";
 export const DEFAULT_SUBTITLE = "Business I.T Solutions";
 export const DEFAULT_DESCRIPTION =

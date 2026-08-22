@@ -712,13 +712,6 @@ export const Sidebar = memo(({
                         height: isSmallMobile ? '28px' : '32px',
                         borderRadius: '10px',
                         overflow: 'hidden',
-                        border: isActive 
-                          ? isDark 
-                            ? `2px solid ${shouldUseCategoryStyling ? catColor : 'rgba(255,255,255,0.15)'}`
-                            : `2px solid ${catColor}`
-                          : isDark 
-                            ? '2px solid rgba(255,255,255,0.04)'
-                            : 'none',
                         flexShrink: 0,
                         opacity: isActive ? 1 : (isDark ? 0.6 : 1)
                       }}>
@@ -728,7 +721,7 @@ export const Sidebar = memo(({
                           style={{
                             width: '100%',
                             height: '100%',
-                            objectFit: 'cover'
+                            objectFit: 'contain'
                           }}
                           onError={(e) => {
                             e.currentTarget.style.display = 'none';

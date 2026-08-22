@@ -421,7 +421,7 @@ export default function Logo({
         }
         
         .logo-image {
-          border-radius: 4px;
+          border-radius: 50% !important;
         }
         
         .logo-image {

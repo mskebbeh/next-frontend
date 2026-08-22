@@ -430,7 +430,7 @@ body.menu-open .main-content {
 }
 
 .mega-category-item.active .mega-category-image {
-  border: 2px solid rgba(5, 98, 210, 0.2);
+  border: 1px solid rgba(5, 98, 210, 0.2);
 }
 
 .mega-category-item.dark.active .mega-category-image {

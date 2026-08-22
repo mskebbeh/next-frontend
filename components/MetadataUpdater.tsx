@@ -142,7 +142,7 @@ export function MetadataUpdater() {
     }
 
     // 8. Update Open Graph image
-    const ogImage = aboutData?.og_image || `${WEBSITE_URL}/og-image.jpg`;
+    const ogImage = aboutData?.og_image || `${WEBSITE_URL}og-image.jpg`;
     let ogImageMeta = document.querySelector('meta[property="og:image"]') as HTMLMetaElement;
     if (!ogImageMeta) {
       ogImageMeta = document.createElement('meta');

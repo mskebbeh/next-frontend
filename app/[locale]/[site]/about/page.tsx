@@ -1,3 +1,5 @@
+// app/[locale]/[site]/about/page.tsx
+
 import { Metadata } from 'next';
 import AboutClient from './AboutClient';
 import { Suspense } from 'react';
@@ -17,6 +19,12 @@ interface AboutPageParams {
 interface AboutPageProps {
   params: Promise<AboutPageParams>;
 }
+
+// ============================================================
+// STATIC EXPORT CONFIG
+// ============================================================
+export const dynamic = 'force-static';
+export const revalidate = false;
 
 // ============================================================
 // GENERATE STATIC PATHS

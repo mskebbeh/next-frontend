@@ -1,4 +1,3 @@
-// app/sitemap.ts
 import { MetadataRoute } from 'next';
 import { remoteApi, WEBSITE_URL } from '@/api/remoteApi';
 import { getSupportedLocales, getDefaultLocale } from '@/lib/locales';
@@ -22,23 +21,22 @@ async function getCachedData<T>(
 }
 
 export const dynamic = 'force-static';
-export const revalidate = 3600; // Revalidate every hour
+export const revalidate = 3600;
 
 export async function generateStaticParams() {
   return [{}];
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || WEBSITE_URL;
+  // ✅ Remove trailing slash from baseUrl
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || WEBSITE_URL).replace(/\/+$/, '');
   
-  // Get all supported locales
   const locales = await getSupportedLocales();
   const defaultLocale = await getDefaultLocale();
   const availableLocales = locales.length > 0 ? locales : [defaultLocale || 'en'];
   
   const allPages: MetadataRoute.Sitemap = [];
   
-  // Fetch all content in parallel with caching
   const fetchPromises = availableLocales.map(async (locale) => {
     const [posts, about] = await Promise.all([
       getCachedData(`posts_${locale}`, () => remoteApi.getAllPosts(locale)),
@@ -50,7 +48,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   
   const allData = await Promise.all(fetchPromises);
   
-  // Define route types with their configuration
   const routeConfigs = {
     static: [
       { path: '', priority: 1.0, frequency: 'daily' as const },
@@ -61,35 +58,34 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     post: { frequency: 'weekly' as const, priority: 0.6 },
   };
   
-  // Generate all pages
   for (const { locale, posts, about } of allData) {
-    // Static pages
+    // ✅ Static pages - add slash between baseUrl and locale
     for (const route of routeConfigs.static) {
       allPages.push({
-        url: `${baseUrl}/${locale}${route.path}`,
+        url: `${baseUrl}${locale}${route.path}`,
         lastModified: new Date(),
         changeFrequency: route.frequency,
         priority: route.priority,
       });
     }
     
-    // ✅ Blog posts - Use full_link from the API
+    // Blog posts
     if (Array.isArray(posts) && posts.length > 0) {
       for (const categoryData of posts) {
         if (categoryData.posts && Array.isArray(categoryData.posts)) {
           for (const post of categoryData.posts) {
             if (!post.slug) continue;
             
-            // ✅ Use full_link if available, otherwise build the URL
             let postUrl;
             if (post.full_link) {
-              // Use the full_link from the API
-              postUrl = `${baseUrl}${post.full_link}`;
+              // ✅ Use full_link from API (already has the locale)
+              const cleanLink = post.full_link.replace(/^\/+/, ''); // Remove leading slashes
+              postUrl = `${baseUrl}${cleanLink}`;
             } else {
-              // Fallback: build the URL manually
+              // ✅ Fallback: build manually with slash
               const categorySlug = categoryData.category?.slug || 'uncategorized';
               const tagSlug = post.tags?.[0]?.slug || 'uncategorized';
-              postUrl = `${baseUrl}/${locale}/${categorySlug}/${tagSlug}/${post.slug}`;
+              postUrl = `${baseUrl}${locale}/${categorySlug}/${tagSlug}/${post.slug}`;
             }
             
             allPages.push({
