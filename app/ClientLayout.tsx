@@ -39,7 +39,7 @@ export default function ClientLayout({ children }: ClientLayoutProps) {
                     'compact' - Small and space-efficient
                   */}
                   <Header 
-                    headerType="minimal" 
+                    headerType="default" 
                     menuPosition="center"
                     showSubtitle={true} // ✅ Hide subtitle
                   />
