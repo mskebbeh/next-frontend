@@ -1,13 +1,20 @@
 #!/bin/bash
 # ==========================================
-# Git Auto Deploy Script (with Token Support)
-# Saves to: ~/Documents/git-deploy.sh
-# Usage: ./git-deploy.sh
+# Git Auto Deploy Script (Secure)
 # ==========================================
 
 echo "🚀 Git Deployment Script"
 echo "========================="
 echo ""
+
+# Try to get token from environment
+if [ -z "$GITHUB_TOKEN" ]; then
+    # If not set, we'll prompt later
+    USE_ENV_TOKEN="no"
+else
+    USE_ENV_TOKEN="yes"
+    echo "✅ GITHUB_TOKEN found in environment"
+fi
 
 # Check if git is initialized
 if [ ! -d ".git" ]; then
@@ -38,21 +45,33 @@ case $choice in
         printf "Enter GitHub repo URL (e.g., https://github.com/username/repo.git): "
         read repo_url
         
-        # Ask if using token
-        printf "Do you want to use a token? (y/n): "
-        read use_token
-        
-        if [ "$use_token" = "y" ] || [ "$use_token" = "Y" ]; then
-            printf "Enter your GitHub token: "
-            read -s token
-            echo ""
-            # Insert token into URL
-            repo_url_with_token=$(echo "$repo_url" | sed "s|https://|https://$token@|")
-            git remote add origin "$repo_url_with_token"
-        else
-            git remote add origin "$repo_url"
+        # Remove existing origin if it exists
+        if git remote get-url origin &>/dev/null; then
+            echo "🔄 Removing existing remote 'origin'..."
+            git remote remove origin
         fi
         
+        # Check if we have a token
+        if [ "$USE_ENV_TOKEN" = "yes" ]; then
+            echo "🔑 Using token from environment..."
+            repo_url_with_token=$(echo "$repo_url" | sed "s|https://|https://$GITHUB_TOKEN@|")
+            git remote add origin "$repo_url_with_token"
+        else
+            printf "Do you want to use a token? (y/n): "
+            read use_token
+            
+            if [ "$use_token" = "y" ] || [ "$use_token" = "Y" ]; then
+                printf "Enter your GitHub token (paste and press Enter): "
+                read -s token
+                echo ""
+                repo_url_with_token=$(echo "$repo_url" | sed "s|https://|https://$token@|")
+                git remote add origin "$repo_url_with_token"
+            else
+                git remote add origin "$repo_url"
+            fi
+        fi
+        
+        echo "📤 Pushing to GitHub..."
         git push -u origin main
         echo "✅ Project uploaded!"
         ;;
@@ -62,6 +81,24 @@ case $choice in
         printf "Enter commit message: "
         read msg
         git commit -m "$msg"
+        
+        # Check if we need to use token for push
+        if [ "$USE_ENV_TOKEN" != "yes" ]; then
+            printf "Do you want to use a token for this push? (y/n): "
+            read use_token_push
+            
+            if [ "$use_token_push" = "y" ] || [ "$use_token_push" = "Y" ]; then
+                printf "Enter your GitHub token: "
+                read -s token
+                echo ""
+                current_url=$(git remote get-url origin)
+                if [[ $current_url == https://* ]]; then
+                    token_url=$(echo "$current_url" | sed "s|https://|https://$token@|")
+                    git remote set-url origin "$token_url"
+                fi
+            fi
+        fi
+        
         git push
         echo "✅ Update complete!"
         ;;
